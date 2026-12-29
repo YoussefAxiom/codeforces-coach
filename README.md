@@ -157,3 +157,9 @@ cfcoach --handle Youssef_CS report --out report.md
 ## License
 
 MIT
+
+## Interview question
+
+**The skill profile counts distinct problems, not submissions. Why does that matter, and what does it still get wrong?**
+
+Counting submissions would let ten attempts on one problem read as ten units of practice, so the profile counts each distinct problem once and computes accuracy as solved over attempted on those distinct problems. What it still gets wrong: it cannot see *why* a submission failed (wrong idea versus a bug in a correct idea), and a tag the user has never attempted has no accuracy at all, so the recommender treats it as a pure gap rather than an unknown.
