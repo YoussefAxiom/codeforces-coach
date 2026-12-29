@@ -13,5 +13,5 @@
 | --- | --- | --- |
 | Uploaded | done | this repository |
 | Explained | done | the README explains the profile, the ranking and the rating-window flag |
-| Practiced | done | run against the real API for the account, and tested offline |
-| Mastered | **not claimed** | would need a measured improvement in contest rating after following the generated plan |
+| Practiced | **not recorded** | the rule is that this level needs Youssef to have solved an exercise himself; nothing stored here is evidence of that |
+| Mastered | **not recorded** | needs evidence beyond the level above, and the cell stays empty without it |
