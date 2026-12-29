@@ -1,0 +1,14 @@
+{
+  "status": "OK",
+  "result": [
+    {
+      "handle": "demo",
+      "rating": 812,
+      "maxRating": 864,
+      "rank": "newbie",
+      "maxRank": "newbie",
+      "contribution": 0,
+      "friendOfCount": 0
+    }
+  ]
+}

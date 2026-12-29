@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cfcoach"
+version = "1.0.0"
+description = "Read a Codeforces profile and turn it into a practice plan"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Youssef Ahmed" }]
+keywords = ["codeforces", "competitive-programming", "practice", "cli"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Environment :: Console",
+]
+dependencies = []
+
+[project.scripts]
+cfcoach = "cfcoach.cli:main"
+
+[tool.setuptools]
+packages = ["cfcoach"]
