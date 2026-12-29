@@ -95,6 +95,11 @@ def build_profile(info: dict[str, Any], submissions: Iterable[dict[str, Any]]) -
         solved_total=0,
     )
 
+    seen: set[str] = set()
+    tag_attempted: dict[str, set[str]] = {}
+    tag_solved: dict[str, set[str]] = {}
+    tag_unsolved: dict[str, set[str]] = {}
+
     for submission in submissions:
         problem = submission.get("problem") or {}
         key = problem_key(problem)
@@ -104,9 +109,15 @@ def build_profile(info: dict[str, Any], submissions: Iterable[dict[str, Any]]) -
         rating = _problem_rating(problem)
         profile.attempted_ids.add(key)
 
+        # Count distinct problems per tag, not submissions: ten attempts on one
+        # problem is one problem tried, and the accuracy column says so.
         for tag in tags:
             stat = profile.by_tag.setdefault(tag, TagStat(tag=tag))
-            stat.attempted += 1
+            tag_attempted.setdefault(tag, set()).add(key)
+            if submission.get("verdict") == "OK":
+                tag_solved.setdefault(tag, set()).add(key)
+            else:
+                tag_unsolved.setdefault(tag, set()).add(key)
 
         if submission.get("verdict") == "OK" and key not in profile.solved_ids:
             profile.solved_ids.add(key)
@@ -115,18 +126,13 @@ def build_profile(info: dict[str, Any], submissions: Iterable[dict[str, Any]]) -
                 profile.by_rating[rating] = profile.by_rating.get(rating, 0) + 1
             for tag in tags:
                 stat = profile.by_tag.setdefault(tag, TagStat(tag=tag))
-                stat.solved += 1
                 stat.hardest_solved = max(stat.hardest_solved, rating)
 
-    # Problems that were attempted but never accepted, per tag.
-    for key in profile.attempted_ids - profile.solved_ids:
-        for submission in submissions:
-            problem = submission.get("problem") or {}
-            if problem_key(problem) != key:
-                continue
-            for tag in problem.get("tags") or []:
-                stat = profile.by_tag.setdefault(tag, TagStat(tag=tag))
-                stat.unsolved += 1
-            break
+    for tag, stat in profile.by_tag.items():
+        solved = tag_solved.get(tag, set())
+        unsolved = tag_unsolved.get(tag, set()) - solved
+        stat.solved = len(solved)
+        stat.attempted = len(solved | unsolved)
+        stat.unsolved = len(unsolved)
 
     return profile

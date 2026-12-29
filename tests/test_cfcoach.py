@@ -101,6 +101,62 @@ class RecommendTests(unittest.TestCase):
         self.assertIsNone(score_problem(problem, self.profile, 800, 1200))
 
 
+class FilterTests(unittest.TestCase):
+    def setUp(self):
+        self.profile = demo_profile()
+        self.problems = load("problemset.json")["result"]["problems"]
+
+    def test_rating_window_accepts_the_documented_flag_form(self):
+        # The README example must survive argparse: --rating-window=-200,200
+        with tempfile.TemporaryDirectory() as tmp:
+            client = mock.Mock()
+            client.user_info.return_value = load("user_info.json")["result"][0]
+            client.user_status.return_value = load("user_status.json")["result"]
+            client.problemset_problems.return_value = load("problemset.json")["result"]
+            with mock.patch("cfcoach.cli.CodeforcesClient", return_value=client):
+                buffer = io.StringIO()
+                with redirect_stdout(buffer):
+                    code = cli_main([
+                        "--handle", "demo", "--cache-dir", tmp, "recommend",
+                        "--count", "3", "--rating-window=-200,200", "--exclude-tag", "dp",
+                    ])
+        self.assertEqual(code, 0)
+        output = buffer.getvalue()
+        self.assertIn("next 3 problems", output)
+        self.assertNotIn("dp", output)
+
+    def test_report_uses_the_same_filters_as_recommend(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "report.md"
+            client = mock.Mock()
+            client.user_info.return_value = load("user_info.json")["result"][0]
+            client.user_status.return_value = load("user_status.json")["result"]
+            client.problemset_problems.return_value = load("problemset.json")["result"]
+            with mock.patch("cfcoach.cli.CodeforcesClient", return_value=client):
+                with redirect_stdout(io.StringIO()):
+                    cli_main([
+                        "--handle", "demo", "--cache-dir", tmp, "report",
+                        "--out", str(out), "--count", "2",
+                        "--rating-window=-400,400", "--exclude-tag", "graphs",
+                    ])
+            text = out.read_text(encoding="utf-8")
+        self.assertIn("Recommended next problems", text)
+        self.assertNotIn("graphs", text)
+
+    def test_zero_count_is_rejected(self):
+        with mock.patch("cfcoach.cli.CodeforcesClient"):
+            with redirect_stdout(io.StringIO()):
+                code = cli_main(["--handle", "demo", "recommend", "--count", "0"])
+        self.assertEqual(code, 2)
+
+    def test_json_includes_contest_and_index(self):
+        payload = json.loads(to_json(self.profile, recommend(self.problems, self.profile, count=1)))
+        rec = payload["recommendations"][0]
+        self.assertIn("contest_id", rec)
+        self.assertIn("index", rec)
+        self.assertTrue(rec["url"].startswith("https://codeforces.com/problemset/problem/"))
+
+
 class ApiTests(unittest.TestCase):
     def test_cache_prevents_a_second_network_call(self):
         calls = []
@@ -139,6 +195,34 @@ class ApiTests(unittest.TestCase):
             with self.assertRaises(CodeforcesError) as ctx:
                 client.user_info("x")
             self.assertIn("not found", str(ctx.exception))
+
+    def test_paging_parameter_is_sent_as_from(self):
+        seen = {}
+
+        def fake_fetch(method, params):
+            seen.update(params)
+            return {"status": "OK", "result": []}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            client = CodeforcesClient(cache_dir=tmp, fetch=fake_fetch)
+            client.user_status("demo", count=50000)
+            self.assertIn("from", seen)
+            self.assertNotIn("from_", seen)
+            self.assertEqual(seen["count"], "10000")  # the API page cap
+
+    def test_failed_answers_are_not_cached(self):
+        calls = []
+
+        def fake_fetch(method, params):
+            calls.append(method)
+            return {"status": "FAILED", "comment": "Call limit exceeded"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            client = CodeforcesClient(cache_dir=tmp, fetch=fake_fetch)
+            for _ in range(2):
+                with self.assertRaises(CodeforcesError):
+                    client.user_info("demo")
+            self.assertEqual(len(calls), 2)  # a transient error is retried, not cached
 
     def test_unknown_handle_raises(self):
         def fake_fetch(method, params):

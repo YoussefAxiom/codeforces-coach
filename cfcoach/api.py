@@ -102,8 +102,10 @@ class CodeforcesClient:
             pass  # a cache we cannot write is not worth failing a run over
 
     # -- calls -------------------------------------------------------------
-    def call(self, method: str, **params: str) -> Any:
-        params = {k: str(v) for k, v in params.items() if v is not None}
+    def call(self, method: str, **params: Any) -> Any:
+        # The API names its paging parameter "from"; Python cannot use a keyword
+        # called `from`, so callers pass from_ and it is renamed here.
+        params = {("from" if k == "from_" else k): str(v) for k, v in params.items() if v is not None}
         cache_path = self._cache_path(method, params)
         cached = self._read_cache(cache_path)
         if cached is not None:
@@ -111,7 +113,10 @@ class CodeforcesClient:
             payload = cached
         else:
             payload = self._fetch(method, params)
-            self._write_cache(cache_path, payload)
+            # A FAILED answer is a transient condition (rate limit, temporary
+            # outage), not a result: caching it would hide the retry for hours.
+            if payload.get("status") == "OK":
+                self._write_cache(cache_path, payload)
 
         if payload.get("status") != "OK":
             raise CodeforcesError(payload.get("comment") or f"{method} failed")
@@ -124,7 +129,8 @@ class CodeforcesClient:
         return result[0]
 
     def user_status(self, handle: str, count: int = 10000) -> list[dict[str, Any]]:
-        return self.call("user.status", handle=handle, from_="1", count=str(count))
+        """Submissions, newest first. The API caps a page at 10000 rows."""
+        return self.call("user.status", handle=handle, from_="1", count=str(min(count, 10000)))
 
     def problemset_problems(self, tags: str | None = None) -> dict[str, Any]:
         return self.call("problemset.problems", tags=tags)

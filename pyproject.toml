@@ -7,7 +7,7 @@ name = "cfcoach"
 version = "1.0.0"
 description = "Read a Codeforces profile and turn it into a practice plan"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Youssef Ahmed" }]
 keywords = ["codeforces", "competitive-programming", "practice", "cli"]

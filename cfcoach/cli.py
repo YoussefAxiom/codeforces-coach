@@ -47,6 +47,12 @@ def build_parser() -> argparse.ArgumentParser:
     report_cmd = sub.add_parser("report", help="write a Markdown report")
     report_cmd.add_argument("--out", default="report.md", help="output file, or - for stdout")
     report_cmd.add_argument("--count", type=int, default=10)
+    report_cmd.add_argument(
+        "--rating-window",
+        default="-200,300",
+        help="same filter as recommend, so a saved report matches the terminal output",
+    )
+    report_cmd.add_argument("--exclude-tag", action="append", default=[])
     return parser
 
 
@@ -62,6 +68,9 @@ def parse_window(text: str) -> tuple[int, int]:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if getattr(args, "count", 1) < 1:
+        print("error: --count must be 1 or more", file=sys.stderr)
+        return 2
     client = CodeforcesClient(
         cache_dir=args.cache_dir,
         ttl_seconds=args.ttl,
@@ -96,7 +105,14 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "report":
         problemset = client.problemset_problems().get("problems", [])
-        recs = recommend(problemset, profile, count=args.count)
+        window = parse_window(args.rating_window)
+        recs = recommend(
+            problemset,
+            profile,
+            count=args.count,
+            rating_window=window,
+            exclude_tags=args.exclude_tag,
+        )
         text = render_full_markdown(profile, recs)
         if args.out == "-":
             print(text)

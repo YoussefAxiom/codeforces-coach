@@ -21,6 +21,8 @@ class Recommendation:
     def as_dict(self) -> dict[str, Any]:
         return {
             "name": self.name,
+            "contest_id": self.contest_id,
+            "index": self.index,
             "rating": self.rating,
             "tags": self.tags,
             "score": round(self.score, 3),

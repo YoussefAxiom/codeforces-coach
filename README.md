@@ -4,7 +4,7 @@
 
 Codeforces tells you what you solved. It does not tell you what to solve next. `cfcoach` reads your submission history, builds a per-tag skill profile from it, then searches the whole public problemset for the problems that fill your biggest gaps at a rating you can actually handle.
 
-Pure Python 3.9+ standard library, no dependencies, with a disk cache so a plan costs one API call.
+Pure Python 3.10+ standard library, no dependencies, with a disk cache so a plan costs one API call.
 
 [![ci](https://github.com/YoussefAxiom/codeforces-coach/actions/workflows/ci.yml/badge.svg)](https://github.com/YoussefAxiom/codeforces-coach/actions/workflows/ci.yml)
 
@@ -15,9 +15,9 @@ When you practise alone it is easy to spend a month solving the same kind of 800
 ## What it does
 
 - **Reads the public Codeforces API** (`user.info`, `user.status`, `problemset.problems`) with a 6-hour disk cache, so repeated runs are instant and the API is not hammered.
-- **Builds a skill profile:** solved and attempted counts per tag, accuracy, hardest problem solved in each tag, and a difficulty histogram.
+- **Builds a skill profile:** distinct problems solved and attempted per tag (ten attempts on one problem count once), accuracy as solved/attempted over those distinct problems, hardest problem solved in each tag, and a difficulty histogram.
 - **Recommends problems you have never solved,** inside a rating band around your target, ranked by how weak the tags are for you and how close the rating is to the target.
-- **Filters:** `--rating-window -200,300`, `--exclude-tag dp` (repeatable), `--count`.
+- **Filters:** `--rating-window=-200,300` (note the `=`: a negative first number otherwise looks like a flag), `--exclude-tag dp` (repeatable), `--count`.
 - **Three outputs:** a terminal table, a Markdown report (`report --out`), or JSON (`--json`) for your own scripts.
 - **Tested offline:** 20 unit tests run against fixtures and a fake fetcher, so CI never depends on codeforces.com being up.
 
@@ -37,7 +37,7 @@ Or run it without installing: `python -m cfcoach.cli --handle your_handle profil
 ```bash
 cfcoach --handle Youssef_CS profile            # skill profile
 cfcoach --handle Youssef_CS recommend          # next 10 problems
-cfcoach --handle Youssef_CS recommend --count 5 --rating-window -200,200 --exclude-tag games
+cfcoach --handle Youssef_CS recommend --count 5 --rating-window=-200,200 --exclude-tag games
 cfcoach --handle Youssef_CS report --out report.md
 ```
 
@@ -108,7 +108,7 @@ docs/sample-report.md  a real report generated from the live API
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -v   # 26 tests
 ```
 
 Covered: accepted-only solving, per-tag accuracy and hardest-solved, target rating, weakest-tag ordering, never recommending a solved problem, rating window and tag exclusion, weak tags scoring above strong ones, ordering, unrated problems skipped, cache hit and cache expiry, API failure messages, report rendering, and the CLI paths.
