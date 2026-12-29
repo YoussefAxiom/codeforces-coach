@@ -19,7 +19,7 @@ When you practise alone it is easy to spend a month solving the same kind of 800
 - **Recommends problems you have never solved,** inside a rating band around your target, ranked by how weak the tags are for you and how close the rating is to the target.
 - **Filters:** `--rating-window=-200,300` (note the `=`: a negative first number otherwise looks like a flag), `--exclude-tag dp` (repeatable), `--count`.
 - **Three outputs:** a terminal table, a Markdown report (`report --out`), or JSON (`--json`) for your own scripts.
-- **Tested offline:** 20 unit tests run against fixtures and a fake fetcher, so CI never depends on codeforces.com being up.
+- **Tested offline:** 26 unit tests run against fixtures and a fake fetcher, so CI never depends on codeforces.com being up.
 
 ## Install
 
@@ -101,7 +101,7 @@ cfcoach/profile.py     submissions -> per-tag skill profile
 cfcoach/recommend.py   scoring and selection over the problemset
 cfcoach/report.py      text, Markdown and JSON rendering
 cfcoach/cli.py         argparse entry point
-tests/                 20 unit tests plus JSON fixtures (no network)
+tests/                 26 unit tests plus JSON fixtures (no network)
 docs/sample-report.md  a real report generated from the live API
 ```
 

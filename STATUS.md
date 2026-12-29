@@ -3,7 +3,7 @@
 | item | status | evidence |
 | --- | --- | --- |
 | Skill profile + recommender from the public Codeforces API | done | `cfcoach/`, `pyproject.toml` |
-| Tests | done | 20 unit tests against fixtures and a fake fetcher, so CI needs no network |
+| Tests | done | 26 unit tests against fixtures and a fake fetcher, so CI needs no network |
 | Disk cache with TTL | done | `--cache-dir`, `--ttl`, `--no-cache` |
 | CI | done | `.github/workflows/ci.yml` |
 
